@@ -1,0 +1,15 @@
+2026-06-15 18:42:43,351 INFO     Tally → Supabase Sync Agent  port=5000  poll=300s
+2026-06-15 18:42:43,363 INFO     Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-06-15 18:42:43,365 INFO     Added job "incremental_sync" to job store "default"
+2026-06-15 18:42:43,365 INFO     Scheduler started
+2026-06-15 18:42:43,370 INFO     [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.206:5000
+2026-06-15 18:42:43,370 INFO     [33mPress CTRL+C to quit[0m
+2026-06-15 18:42:44,028 INFO     HTTP Request: POST https://unegayxfzdivxiolautt.supabase.co/rest/v1/tally_sync_log "HTTP/2 201 Created"
+2026-06-15 18:42:44,032 INFO     =======================================================
+2026-06-15 18:42:44,032 INFO     FULL SYNC  2026-06-15 18:42:44
+2026-06-15 18:42:48,133 ERROR    Tally HTTP error: HTTPConnectionPool(host='localhost', port=9000): Max retries exceeded with url: / (Caused by NewConnectionError("HTTPConnection(host='localhost', port=9000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+2026-06-15 18:42:48,134 ERROR    Could not fetch company list from Tally: HTTPConnectionPool(host='localhost', port=9000): Max retries exceeded with url: / (Caused by NewConnectionError("HTTPConnection(host='localhost', port=9000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+2026-06-15 18:42:48,134 WARNING  No companies found in Tally. Is Tally open?

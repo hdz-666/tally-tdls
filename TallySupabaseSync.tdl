@@ -1,0 +1,114 @@
+;; ============================================================
+;; TallySupabaseSync.tdl
+;; Tally Prime -> Supabase Real-Time Sync
+;; Version: 1.0
+;; ============================================================
+;; HOW TO LOAD:
+;;   Gateway of Tally > F12 > Product & Features > TDL Configuration
+;;   Add this file path and restart Tally.
+;;
+;; PREREQUISITE:
+;;   The sync agent (start.bat) must be running on port 5000.
+;; ============================================================
+
+;; ---- VOUCHER EVENTS ----
+
+[#Form: Voucher]
+    On : Form Accept : YES : Call : SS_OnVoucherSave
+    On : Form Delete : YES : Call : SS_OnVoucherDelete
+
+;; ---- MASTER EVENTS ----
+
+[#Form: Ledger]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "ledger", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "ledger", $GUID
+
+[#Form: Stock Item]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "stock_item", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "stock_item", $GUID
+
+[#Form: Godown]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "godown", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "godown", $GUID
+
+[#Form: Group]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "group", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "group", $GUID
+
+[#Form: Stock Group]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "stock_group", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "stock_group", $GUID
+
+[#Form: Stock Category]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "stock_category", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "stock_category", $GUID
+
+[#Form: Unit]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "unit", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "unit", $GUID
+
+[#Form: Cost Category]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "cost_category", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "cost_category", $GUID
+
+[#Form: Cost Centre]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "cost_centre", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "cost_centre", $GUID
+
+[#Form: Voucher Type]
+    On : Form Accept : YES : Call : SS_OnMasterSave : "voucher_type", $GUID
+    On : Form Delete : YES : Call : SS_OnMasterDelete : "voucher_type", $GUID
+
+;; ---- GATEWAY BUTTON ----
+
+[#Menu: Gateway of Tally]
+    Add : Key Item : SS Sync Status : "Supabase Sync" : K : Call : SS_ShowStatus
+
+;; ============================================================
+;; FUNCTIONS
+;; ============================================================
+
+[Function: SS_OnVoucherSave]
+    Variable : vGUID    : String
+    Variable : vCo      : String
+    Variable : vBody    : String
+    Variable : vResp    : String
+
+    010 : SET : vGUID : $GUID
+    020 : SET : vCo   : ##SVCurrentCompany
+    030 : SET : vBody : '{"type":"voucher","action":"alter","guid":"' + ##vGUID + '","company":"' + ##vCo + '"}'
+    040 : SET : vResp : $$HTTPPOST("http://localhost:5000/sync/event", ##vBody, "Content-Type: application/json")
+
+[Function: SS_OnVoucherDelete]
+    Variable : vGUID    : String
+    Variable : vCo      : String
+    Variable : vBody    : String
+    Variable : vResp    : String
+
+    010 : SET : vGUID : $GUID
+    020 : SET : vCo   : ##SVCurrentCompany
+    030 : SET : vBody : '{"type":"voucher","action":"delete","guid":"' + ##vGUID + '","company":"' + ##vCo + '"}'
+    040 : SET : vResp : $$HTTPPOST("http://localhost:5000/sync/event", ##vBody, "Content-Type: application/json")
+
+[Function: SS_OnMasterSave]
+    Parameter : pType   : String
+    Parameter : pGUID   : String
+    Variable  : vBody   : String
+    Variable  : vResp   : String
+
+    010 : SET : vBody : '{"type":"' + ##pType + '","action":"alter","guid":"' + ##pGUID + '","company":"' + ##SVCurrentCompany + '"}'
+    020 : SET : vResp : $$HTTPPOST("http://localhost:5000/sync/event", ##vBody, "Content-Type: application/json")
+
+[Function: SS_OnMasterDelete]
+    Parameter : pType   : String
+    Parameter : pGUID   : String
+    Variable  : vBody   : String
+    Variable  : vResp   : String
+
+    010 : SET : vBody : '{"type":"' + ##pType + '","action":"delete","guid":"' + ##pGUID + '","company":"' + ##SVCurrentCompany + '"}'
+    020 : SET : vResp : $$HTTPPOST("http://localhost:5000/sync/event", ##vBody, "Content-Type: application/json")
+
+[Function: SS_ShowStatus]
+    Variable : vResp : String
+    010 : SET : vResp : $$HTTPGET("http://localhost:5000/health")
+    020 : MSGBOX : "Supabase Sync Status" : ##vResp

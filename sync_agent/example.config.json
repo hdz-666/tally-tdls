@@ -1,0 +1,22 @@
+{
+  "tally": {
+    "host": "localhost",
+    "port": 9000,
+    "companies": []
+  },
+  "supabase": {
+    "url": "https://YOUR_PROJECT_REF.supabase.co",
+    "service_role_key": "YOUR_SERVICE_ROLE_KEY"
+  },
+  "sync_agent": {
+    "port": 5000,
+    "poll_interval_seconds": 300,
+    "log_level": "INFO",
+    "log_file": "sync_agent.log"
+  },
+  "sync": {
+    "batch_size": 500,
+    "voucher_batch_months": 3,
+    "masters_full_resync_hours": 24
+  }
+}
